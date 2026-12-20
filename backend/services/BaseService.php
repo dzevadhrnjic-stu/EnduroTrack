@@ -95,8 +95,10 @@ abstract class BaseService
             if (($rule['type'] ?? null) === 'string' && (!is_string($value) || trim($value) === '')) {
                 throw new ApiException(sprintf('Field "%s" must be a non-empty string.', $field));
             }
-            if (($rule['type'] ?? null) === 'password' && (!is_string($value) || strlen($value) < 8)) {
-                throw new ApiException(sprintf('Field "%s" must be at least 8 characters.', $field));
+            if (($rule['type'] ?? null) === 'password'
+                && (!is_string($value) || strlen($value) < 8 || strlen($value) > 72)
+            ) {
+                throw new ApiException(sprintf('Field "%s" must be between 8 and 72 bytes.', $field));
             }
             if (($rule['type'] ?? null) === 'email' && (!is_string($value) || !filter_var($value, FILTER_VALIDATE_EMAIL))) {
                 throw new ApiException(sprintf('Field "%s" must be a valid email.', $field));

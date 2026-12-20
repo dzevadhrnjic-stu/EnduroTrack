@@ -78,3 +78,46 @@ database access out of FlightPHP route definitions.
 Password handling was also corrected so the users API accepts a plain
 `password` field, validates it and creates or replaces `password_hash` with
 PHP `password_hash()`. Password hashes are excluded from GET responses.
+
+## Milestone 4 — Authentication, authorization, logging and connected frontend
+
+### Tools used
+
+- Copilot SDK in VS Code was used to implement JWT authentication,
+  role/ownership middleware, request/error logging, connected SPA forms and
+  milestone test documentation.
+- PHP and Node.js command-line checks were used for syntax validation and
+  focused JWT and authorization behavior checks.
+- No external AI tools were used.
+
+### Important prompts
+
+- “Implement Milestone 4 in the planned order and use the patterns from the
+  first three milestones.”
+
+### AI mistakes and corrections
+
+1. A review of the first authorization pass showed that permission to view an
+   assigned plan or recommendation must not imply permission to edit it.
+   Separate record-visibility and record-management checks were added.
+2. The first weather dashboard mapping used generic property names that did not
+   match the existing `WeatherService` response. It was corrected to render
+   `temperature_max_c` and `wind_speed_max_kmh`.
+
+The local MySQL service was unavailable during this implementation session, so
+live API and browser integration tests could not be completed. PHP linting,
+JavaScript syntax checks, JWT signing/verification/tampering/expiry checks,
+authorization ownership checks, and patch whitespace checks passed. Manual
+runtime cases are documented in `docs/MILESTONE4_TEST_CASES.md`.
+
+### Follow-up verification and seed data
+
+- The local API returned `200` for a valid athlete token, `401` for missing,
+  malformed and expired tokens, and `403` when an athlete requested the users
+  collection.
+- Manual browser checks confirmed registration, login/logout, role-based CRUD
+  access and the authenticated Open-Meteo forecast.
+- The existing `info.log` and `error.log` files were scanned for common
+  password, bearer-token and JWT-shaped patterns; no matches were found.
+- The SQL seed data now contains at least three records in each of the nine
+  application tables, including an additional coach-linked athlete account.

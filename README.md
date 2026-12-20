@@ -5,8 +5,9 @@ cyclists. Athletes can record training sessions, save routes, track progress
 and register for competitions. Coaches can prepare training plans and review
 athlete progress, while administrators manage users and system data.
 
-This repository currently contains the completed **Milestone 1** baseline,
-**Milestone 2** database and DAO layer, and **Milestone 3** REST API services.
+This repository contains the **Milestone 1** frontend baseline, **Milestone 2**
+database and DAO layer, **Milestone 3** REST API, and **Milestone 4**
+authentication, authorization, logging and connected frontend.
 
 ## Project structure
 
@@ -45,7 +46,8 @@ Open-Meteo weather endpoint.
 
 The draft ERD is available in [docs/ERD.md](docs/ERD.md), with an export in
 [docs/ERD.svg](docs/ERD.svg), and the planned MySQL schema is in
-[backend/database/schema.sql](backend/database/schema.sql).
+[backend/database/schema.sql](backend/database/schema.sql). The seed script
+includes at least three sample records in each of the nine application tables.
 
 ## Roles and test accounts
 
@@ -56,8 +58,12 @@ The accounts below are sample records for the database:
 | Admin | `admin@endurotrack.test` | `password` |
 | Coach | `coach@endurotrack.test` | `password` |
 | Athlete | `athlete@endurotrack.test` | `password` |
+| Athlete | `lejla@endurotrack.test` | `password` |
+| Athlete | `adnan@endurotrack.test` | `password` |
 
-Authentication and frontend connection are reserved for later milestones.
+The sample accounts are seeded database records. New registrations always
+receive the athlete role; coaches and administrators must be assigned by an
+administrator.
 
 ## Local setup
 
@@ -65,8 +71,11 @@ Authentication and frontend connection are reserved for later milestones.
 2. Create a MySQL database named `endurotrack_db`.
 3. Import [backend/database/schema.sql](backend/database/schema.sql) using
    phpMyAdmin or the MySQL client.
-4. Copy `backend/config/config.example.php` to `backend/config/config.php` and
-   fill in local database and JWT values. Do not commit the copied file.
+4. Copy `backend/config/config.example.php` to `backend/config/config.php`,
+   fill in local database values, and replace `jwt_secret` with a unique random
+   secret of at least 32 characters. For example, generate one with
+   `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Do not commit the copied
+   file.
 5. Use the DAO classes from `backend/dao/` through
    `backend/database/bootstrap.php`. The local PHP installation must have the
    PDO MySQL extension enabled.
@@ -82,19 +91,24 @@ The backend API base URL is:
 http://localhost/EnduroTrack/backend/api
 ```
 
-CRUD resources are available under `/api/` for roles, users,
-athlete-profiles, routes, training-sessions, training-plans, competitions,
-registrations and coach-recommendations. Each resource has collection and
-single-record GET, POST, PUT, PATCH and DELETE operations: 54 CRUD operations
-in total, plus the API health and weather endpoints. The visual API
-documentation is available at:
+Authentication endpoints are `POST /api/auth/register`, `POST /api/auth/login`
+and `GET /api/me`. Protected API requests require
+`Authorization: Bearer <token>`. CRUD resources are available for roles, users,
+athlete profiles, routes, training sessions, training plans, competitions,
+registrations and coach recommendations. Admins can manage every resource;
+other roles are limited by role and record ownership. The API also provides
+the Open-Meteo weather endpoint. Coaches can use
+`GET /api/coach/athletes/{id}/profile` only for athletes linked to one of their
+training plans or recommendations.
+The visual API documentation is available at:
 
 ```text
 http://localhost/EnduroTrack/backend/docs/swagger.html
 ```
 
-Manual Milestone 3 test cases are available in
-[docs/MILESTONE3_TEST_CASES.md](docs/MILESTONE3_TEST_CASES.md).
+Manual API test cases are available in
+[docs/MILESTONE3_TEST_CASES.md](docs/MILESTONE3_TEST_CASES.md) and
+[docs/MILESTONE4_TEST_CASES.md](docs/MILESTONE4_TEST_CASES.md).
 
 Weather forecasts are available through:
 
@@ -124,3 +138,14 @@ Weather forecasts are available through:
 - FlightPHP JSON CRUD routes with explicit success and error status codes.
 - OpenAPI documentation and a Swagger UI page.
 - Open-Meteo weather service with timeout and provider-error handling.
+
+## Milestone 4 scope
+
+- Athlete registration, password verification and signed JWT authentication.
+- Reusable authentication and role/ownership authorization middleware.
+- Request info and error logs in `backend/logs/`; log files are excluded from Git.
+- Connected SPA login, registration, role-aware navigation and CRUD interfaces
+  for all nine resources, including authenticated weather forecasts.
+- Coach dashboard summaries for linked athletes, plans and recommendations,
+  with access-controlled athlete profile details.
+- Consistent `401` handling by returning to login and readable `403` messages.

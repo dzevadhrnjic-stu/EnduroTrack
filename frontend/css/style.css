@@ -16,6 +16,10 @@ body { background: var(--et-light-gray); color: var(--et-black); font-family: In
 .hero .display-5 { font-weight: 800; letter-spacing: -.05em; }
 .card { border: 0; border-radius: 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, .08); }
 .stat-card { min-height: 140px; }
+.stat-card-link { transition: transform .15s ease, box-shadow .15s ease; }
+.stat-card-link:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(15, 23, 42, .12); }
+.athlete-link-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.athlete-profile-link { display: flex; min-height: 3.5rem; flex-direction: column; align-items: flex-start; justify-content: center; overflow-wrap: anywhere; text-align: left; white-space: normal; }
 .stat-icon { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; background: var(--et-light-blue); color: var(--et-blue); }
 .btn-primary { --bs-btn-bg: var(--et-blue); --bs-btn-border-color: var(--et-blue); --bs-btn-hover-bg: var(--et-dark-blue); --bs-btn-hover-border-color: var(--et-dark-blue); }
 .btn-accent { background: var(--et-orange); color: white; font-weight: 700; }
@@ -23,7 +27,11 @@ body { background: var(--et-light-gray); color: var(--et-black); font-family: In
 .sidebar-link { color: #cbd5e1; text-decoration: none; border-radius: .6rem; display: block; padding: .65rem .8rem; }
 .sidebar-link:hover, .sidebar-link.active { background: rgba(255,255,255,.12); color: white; }
 .sidebar { min-height: calc(100vh - 56px); background: var(--et-dark-blue); }
-.table > :not(caption) > * > * { padding: 1rem .75rem; }
+.table > :not(caption) > * > * { padding: .85rem .75rem; vertical-align: middle; }
+.table thead th { background: var(--et-light-blue); color: var(--et-dark-blue); font-size: .8rem; font-weight: 700; white-space: nowrap; border-bottom: 0; }
+.table tbody tr { border-color: #e2e8f0; }
+.table tbody tr:hover > * { background-color: #f8fbff; }
+.table tbody tr:last-child > * { border-bottom: 0; }
 .badge-running { background: var(--et-light-blue); color: var(--et-dark-blue); }
 .badge-cycling { background: #ffedd5; color: #c2410c; }
 .text-success { color: var(--et-blue) !important; }
@@ -32,8 +40,18 @@ body { background: var(--et-light-gray); color: var(--et-black); font-family: In
 .auth-page { min-height: 100vh; background: linear-gradient(140deg, var(--et-dark-blue) 50%, var(--et-light-gray) 50%); }
 .auth-card { max-width: 440px; margin: auto; }
 .route-card { border-left: 4px solid var(--et-orange); }
+.modal-dialog-scrollable .modal-form { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+.modal-dialog-scrollable .modal-body { flex: 1 1 0%; min-height: 0; }
+.route-location-map { height: 360px; border-radius: .75rem; z-index: 0; }
 @media (max-width: 767px) {
   .sidebar { min-height: auto; }
   .hero { border-radius: 0 0 1.5rem 1.5rem; }
   .display-5 { font-size: 2.2rem; }
+  .route-location-map { height: 280px; }
+}
+@media (min-width: 576px) and (max-width: 1199px) {
+  .athlete-link-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 399px) {
+  .athlete-link-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

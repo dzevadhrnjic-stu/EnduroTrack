@@ -9,7 +9,8 @@ return [
         'user' => 'root',
         'password' => '',
     ],
-    'jwt_secret' => 'replace-with-a-long-random-secret',
+    'jwt_secret' => 'REPLACE_WITH_A_UNIQUE_RANDOM_SECRET_AT_LEAST_32_CHARACTERS',
+    'jwt_lifetime_seconds' => 3600,
     'open_meteo_base_url' => 'https://api.open-meteo.com/v1/forecast',
 ];
 
