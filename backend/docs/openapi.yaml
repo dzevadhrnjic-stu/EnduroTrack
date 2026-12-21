@@ -1,18 +1,25 @@
 openapi: 3.0.3
 info:
   title: EnduroTrack REST API
-  version: 0.2.0
-  description: CRUD API for EnduroTrack training data and Open-Meteo weather forecasts.
+  version: 0.4.0
+  description: >
+    JWT-protected CRUD API for EnduroTrack. Registration, login and API health
+    are public; resource, identity, athlete lookup and weather routes require
+    a bearer token and enforce role and record ownership rules.
 servers:
   - url: http://localhost/EnduroTrack/backend
 tags:
+  - name: Authentication
   - name: Resources
   - name: Weather
+security:
+  - bearerAuth: []
 paths:
   /api:
     get:
       tags: [Resources]
       summary: API health and version
+      security: []
       responses:
         '200':
           description: API information
@@ -20,6 +27,105 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiInfo'
+  /api/auth/register:
+    post:
+      tags: [Authentication]
+      summary: Register an athlete account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [first_name, last_name, email, password, discipline]
+              properties:
+                first_name: {type: string, maxLength: 80}
+                last_name: {type: string, maxLength: 80}
+                email: {type: string, format: email, maxLength: 160}
+                password: {type: string, minLength: 8, maxLength: 72}
+                discipline: {type: string, enum: [running, cycling, both]}
+      responses:
+        '201':
+          description: Athlete account and JWT created
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: Email is already registered
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Sign in and receive a JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: {type: string, format: email}
+                password: {type: string, minLength: 1}
+      responses:
+        '200':
+          description: User and signed JWT
+        '401':
+          description: Invalid credentials
+  /api/me:
+    get:
+      tags: [Authentication]
+      summary: Return the current authenticated user
+      responses:
+        '200':
+          description: Current user profile
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/athletes:
+    get:
+      tags: [Resources]
+      summary: List athlete choices for coaches and administrators
+      description: Returns athlete names and IDs; only coaches and administrators may use this endpoint.
+      responses:
+        '200':
+          description: Athlete choices
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/coach/athletes/{id}/profile:
+    get:
+      tags: [Resources]
+      summary: Get a linked athlete profile for a coach
+      description: Coaches can view profiles only for athletes linked to one of their training plans or recommendations.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Athlete profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id: {type: integer}
+                      first_name: {type: string}
+                      last_name: {type: string}
+                      discipline: {type: string, nullable: true}
+                      experience_level: {type: string, nullable: true}
+                      season_goal: {type: string, nullable: true}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/{resource}:
     parameters:
       - $ref: '#/components/parameters/Resource'
@@ -459,3 +565,18 @@ components:
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
+    Unauthorized:
+      description: Missing, invalid or expired bearer token
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Forbidden:
+      description: Authenticated user does not have permission
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
